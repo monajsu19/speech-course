@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>6-week Articulation Bootcamp</title>
-  <meta name="description" content="A hyper-intensive 6-week articulation bootcamp. Train your speaking muscle memory, sound more confident and engaging, and stop being scared to speak up. Join the waitlist." />
+  <meta name="description" content="A hyper-intensive 6-week articulation bootcamp. Train your speaking muscle memory, sound more confident and engaging, and stop being scared to speak up. Enrollment is open." />
   <!-- link previews (iMessage, Slack, social) -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="6-week Articulation Bootcamp" />
-  <meta property="og:description" content="A hyper-intensive 6-week articulation bootcamp. Train your speaking muscle memory, sound more confident and engaging, and stop being scared to speak up. Join the waitlist." />
+  <meta property="og:description" content="A hyper-intensive 6-week articulation bootcamp. Train your speaking muscle memory, sound more confident and engaging, and stop being scared to speak up. Enrollment is open." />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="6-week Articulation Bootcamp" />
-  <meta name="twitter:description" content="A hyper-intensive 6-week articulation bootcamp. Train your speaking muscle memory, sound more confident and engaging, and stop being scared to speak up. Join the waitlist." />
+  <meta name="twitter:description" content="A hyper-intensive 6-week articulation bootcamp. Train your speaking muscle memory, sound more confident and engaging, and stop being scared to speak up. Enrollment is open." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Inter:ital,wght@0,400;0,500;0,600;1,700&display=swap" rel="stylesheet" />
@@ -120,6 +120,8 @@
       font-size: 16px;
       line-height: 1.55;
     }
+    /* tagline splits before "to train your articulation" on phones only */
+    @media (min-width: 600px) { .br-mobile { display: none; } }
     /* hero bullets use arrows; the other lists keep the square bullets */
     .hero .hero-points { font-size: 16px; font-weight: 600; }
     .hero .hero-points li { grid-template-columns: 18px 1fr; }
@@ -303,7 +305,7 @@
       box-shadow: 0 5px 0 var(--accent-hover);
     }
     .hero-cta .cta svg { width: 18px; height: 18px; flex: none; }
-    /* doors closed (after midnight Eastern, oct 26): swap the open-enrollment bits for waitlist ones */
+    /* doors closed (after midnight Eastern, jan 1): swap the open-enrollment bits for waitlist ones */
     .doors-closed .when-open, html:not(.doors-closed) .when-closed { display: none !important; }
     .hero-closed-note {
       font-family: "DM Serif Display", Georgia, serif;
@@ -728,7 +730,7 @@
     .outcomes p { color: var(--muted); font-size: 15px; }
 
     /* ---------- Story ---------- */
-    main > section.about { max-width: 820px; }
+    main > section.about { max-width: 720px; }
     .story p { margin-bottom: 14px; font-size: 16px; }
     .story p:last-child { margin-bottom: 0; }
     .story a { color: var(--accent); text-decoration: none; }
@@ -741,32 +743,22 @@
       line-height: 1.05;
       color: var(--text);
     }
-    .story p.about-shout {
-      margin: 26px 0 10px;
-      font-size: clamp(22px, 3.4vw, 28px);
-      font-weight: 700;
-      font-style: italic;
-      line-height: 1.25;
-      color: var(--text);
-    }
+    /* profile-style header: small round photo next to the greeting */
+    .about-head { display: flex; align-items: center; gap: 20px; margin-bottom: 22px; }
+    .about-head .about-hi { margin-bottom: 0; }
     .about-photo {
-      display: block;
-      width: 100%;
-      max-width: 280px;
-      height: auto;
-      margin: 0 auto 24px;
-      border-radius: 12px;
+      flex: none;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      padding: 3px;
+      background: var(--bg);
+      border: 3px solid var(--accent);
     }
+    @media (max-width: 520px) { .about-photo { width: 88px; height: 88px; } .about-head { gap: 14px; } }
     /* mobile: inset the copy a little more, same as the hero text */
-    @media (max-width: 859px) { .about-hi, .story-text { padding-left: 14px; padding-right: 14px; } }
-    @media (max-width: 859px) { .story p.about-shout { text-align: center; } }
-    @media (min-width: 860px) {
-      main > section.about { max-width: 1000px; }
-      .about-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 36px; align-items: start; }
-      /* line the greeting up with the text column (photo 280px + gap 36px) */
-      .about-hi { padding-left: 316px; }
-      .about-photo { max-width: none; margin: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 32px); }
-    }
+    @media (max-width: 859px) { .about-head, .story-text { padding-left: 14px; padding-right: 14px; } }
 
     /* ---------- How it works: roadmap + weekly rhythm with mockups ---------- */
     main > section.how-section { max-width: 1000px; }
@@ -829,7 +821,6 @@
       text-transform: uppercase;
     }
     .roadmap span { display: block; font-size: 14px; color: var(--muted); }
-    .roadmap span.roadmap-plus { margin-bottom: 6px; font-weight: 600; color: var(--accent); }
     .roadmap-note { margin-top: 14px; text-align: center; font-size: 14px; color: var(--muted); }
     /* weeks sit on a dotted path that winds left, right, left... tap a week to open its description */
     .roadmap-wrap { position: relative; max-width: 560px; margin: 0 auto; }
@@ -861,7 +852,7 @@
     /* the node on the path */
     .roadmap li::before {
       grid-column: 1;
-      grid-row: 1 / span 3;
+      grid-row: 1 / span 2;
       display: grid;
       place-content: center;
       width: 52px;
@@ -882,7 +873,7 @@
     .roadmap li::after {
       content: "";
       grid-column: 2;
-      grid-row: 1 / span 3;
+      grid-row: 1 / span 2;
       align-self: stretch;
       z-index: -1;
       background: var(--surface);
@@ -895,8 +886,7 @@
     .roadmap li > * { grid-column: 2; }
     /* explicit rows: the card pseudo-element fills column 2, so auto-placement would push text below it */
     .roadmap b { grid-row: 1; }
-    .roadmap span.roadmap-plus { grid-row: 2; }
-    .roadmap span:last-child { grid-row: 3; }
+    .roadmap span:last-child { grid-row: 2; }
     .roadmap li.open::after { border-color: var(--accent); }
     .roadmap b {
       position: relative;
@@ -922,8 +912,6 @@
     .roadmap span { padding: 0 16px; }
     .roadmap span:last-child { padding-bottom: 15px; }
     .roadmap li:not(.open) span { display: none; }
-    /* mobile: drop the "+ daily 1 min speaking practice" line */
-    @media (max-width: 859px) { .roadmap span.roadmap-plus { display: none; } }
     @media (prefers-reduced-motion: reduce) {
       .roadmap b::after { transition: none; }
     }
@@ -1239,44 +1227,6 @@
     .outcomes-section > h2 { text-align: center; line-height: 1.02; margin-bottom: 22px; text-wrap: balance; }
     .outcomes-cta { margin-top: 32px; text-align: center; }
 
-    /* ---------- Before / after videos ---------- */
-    main > section.difference { max-width: 760px; }
-    .difference > h2 { text-align: center; line-height: 1.02; margin-bottom: 28px; text-wrap: balance; }
-    .compare {
-      display: grid;
-      grid-template-columns: minmax(0, 240px) auto minmax(0, 240px);
-      justify-content: center;
-      align-items: start;
-      gap: 12px;
-    }
-    .compare figure { margin: 0; }
-    /* day 30 sits a bit lower than day 1, with the arrow leading down to it */
-    .compare figure:last-child { margin-top: 56px; }
-    .compare-arrow { align-self: center; width: clamp(48px, 11vw, 96px); color: var(--accent); }
-    .compare-arrow svg { display: block; width: 100%; }
-    .compare video {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-width: 100%;
-      aspect-ratio: 9 / 16;
-      object-fit: cover;
-      background: var(--text);
-      border-radius: 14px;
-      box-shadow: 0 14px 30px rgba(0, 48, 73, 0.25);
-    }
-    .compare figcaption {
-      margin-top: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      text-align: center;
-      color: var(--muted);
-    }
-    .compare figure:last-child figcaption { color: var(--accent); }
-    @media (max-width: 520px) { .compare { gap: 6px; } .compare figure:last-child { margin-top: 36px; } }
-
     /* ---------- Pricing ---------- */
     .pricing {
       display: grid;
@@ -1344,6 +1294,87 @@
       box-shadow: inset 0 0 0 2px var(--accent);
     }
     .cta.cta-outline:hover { background: var(--accent); color: var(--bg); }
+    /* ---------- Testimonials: wall of student screenshots above the pricing ---------- */
+    main > section.testimonials { max-width: 1000px; text-align: center; }
+    .tm-eyebrow {
+      font: 500 13px/1.2 "DM Mono", ui-monospace, monospace;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .testimonials > h2 { margin: 10px auto 32px; line-height: 1.02; text-wrap: balance; }
+    .tm-wall { columns: 3 280px; column-gap: 16px; text-align: left; }
+    .tm-card {
+      break-inside: avoid;
+      margin: 0 0 16px;
+      padding: 18px 18px 14px;
+      background: #fff;
+      box-shadow: 0 1px 0 rgba(0, 48, 73, 0.06), 0 6px 18px rgba(0, 48, 73, 0.08);
+    }
+    .tm-card img { display: block; width: 100%; height: auto; }
+    /* collapsed: the first 9 on wider screens, the first 4 on phones */
+    .tm-wall.is-collapsed .tm-card:nth-child(n+10) { display: none; }
+    @media (max-width: 600px) {
+      .tm-wall.is-collapsed .tm-card:nth-child(n+5) { display: none; }
+      .tm-card { padding: 14px 14px 10px; }
+    }
+    .tm-more { margin-top: 12px; }
+    .tm-more .cta { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+    /* testimonials strip right under the hero: a few short ones in a row */
+    .tm-top {
+      columns: 3 260px;
+      column-gap: 16px;
+      max-width: 1000px;
+      margin: 72px auto 0;
+    }
+    .tm-top .tm-card { margin: 0 0 16px; }
+    .tm-top-link {
+      display: block;
+      width: max-content;
+      margin: 8px auto 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .tm-top-link:hover { text-decoration: underline; }
+    @media (max-width: 760px) {
+      .tm-top { max-width: 460px; margin-top: 56px; }
+    }
+    /* offer card: dark pitch panel beside the two price boxes */
+    .offer {
+      display: grid;
+      max-width: 880px;
+      margin: 56px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      scroll-margin-top: 24px;
+    }
+    .offer-copy { padding: 44px 28px; background: var(--text); color: var(--bg); }
+    .offer-copy h2 {
+      margin: 0;
+      text-wrap: balance;
+      font-family: "DM Serif Display", Georgia, serif;
+      font-size: clamp(40px, 5vw, 54px);
+      line-height: 1;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .offer-points { display: grid; gap: 12px; margin-top: 26px; list-style: none; font-size: 18px; }
+    .offer-points li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: baseline; }
+    .offer-points li::before { content: "✓"; font-weight: 700; color: var(--accent-on-dark); }
+    .offer-pay { display: flex; flex-direction: column; justify-content: center; padding: 44px 24px 32px; }
+    .offer-pay .pricing { margin-top: 0; }
+    @media (min-width: 860px) {
+      .offer { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+      .offer-copy { display: flex; flex-direction: column; justify-content: center; padding: 56px 52px; }
+      .offer-pay { padding: 48px 32px 36px; }
+      .offer-pay .pricing { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+      .offer-pay .price-card { padding: 34px 24px 28px; }
+      .offer-pay .price-label { margin-bottom: 20px; }
+    }
     .doors-note {
       margin-top: 22px;
       font-size: 13px;
@@ -1406,48 +1437,16 @@
       .photo-stack img.front { animation: none; }
     }
     /* mobile only: "if I can do it" line between the photo stack and the level-set copy */
-    .levelset-shout {
-      margin: 0 auto 36px;
-      color: var(--text);
-      font-family: "DM Serif Display", Georgia, serif;
-      font-style: italic;
-      font-size: 24px;
-      line-height: 1.25;
-      text-align: center;
-    }
-    @media (min-width: 860px) { .levelset-shout { display: none; } }
     /* mobile: inset the copy a little more, same as the hero text */
     @media (max-width: 859px) { .levelset-copy { padding-left: 14px; padding-right: 14px; } }
     @media (min-width: 860px) {
       main > section.levelset { max-width: 1000px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: center; }
       .photo-stack { order: 2; height: 460px; margin: 0; }
     }
-    /* ---------- P.S. card: the page's closing note ---------- */
-    .ps {
-      max-width: 580px;
-      margin: 0 auto;
-      padding: 26px 28px;
-      border: 2px solid var(--text);
-      color: var(--text);
-      border-radius: 16px;
-      text-align: left;
-      transform: rotate(-1.5deg);
-    }
-    .ps p { font-size: 16px; opacity: 0.88; }
-    .ps-cta { margin-top: 20px; text-align: center; }
-    .ps p + p { margin-top: 12px; }
-    .ps .sig {
-      margin-top: 16px;
-      font-family: "DM Serif Display", Georgia, serif;
-      font-style: italic;
-      font-size: 21px;
-      font-weight: 400;
-      line-height: 1.1;
-      opacity: 1;
-    }
-    @media (max-width: 520px) {
-      .ps { padding: 22px 20px; }
-    }
+    /* ---------- Closing testimonials: a few reviews before the footer ---------- */
+    main > section.tm-closing { max-width: 1000px; text-align: center; }
+    .tm-top.tm-bottom { margin-top: 0; text-align: left; }
+    .tm-closing .ps-cta { margin-top: 12px; }
 
     /* ---------- FAQ ---------- */
     main > section.faq { max-width: 680px; }
@@ -1492,7 +1491,7 @@
 
     /* ---------- Level set ---------- */
     .levelset h2 { font-size: clamp(34px, 6.5vw, 50px); margin-bottom: 18px; }
-    /* "let's be fr," in red on its own line, "this isn't a magic fix." below it */
+    /* "you can do it too" in red on its own line */
     .levelset-fr { display: block; color: var(--accent); }
     .levelset-copy > p { font-size: 17px; color: var(--muted); }
     .levelset-copy > p + p { margin-top: 16px; }
@@ -1537,9 +1536,9 @@
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script>
-    // Doors close at midnight Eastern on oct 26, then the home page becomes the waitlist page;
+    // Doors close at midnight Eastern on jan 1 (end of dec 31), then the home page becomes the waitlist page;
     // add ?doors=closed to preview the closed page early
-    window.DOORS_CLOSE = new Date("2026-10-26T00:00:00-04:00").getTime();
+    window.DOORS_CLOSE = new Date("2027-01-01T00:00:00-05:00").getTime();
     if (Date.now() >= window.DOORS_CLOSE || /[?&]doors=closed\b/.test(location.search)) {
       document.documentElement.classList.add("doors-closed");
       location.replace("waitlist.html" + location.search + location.hash);
@@ -1547,14 +1546,14 @@
   </script>
 </head>
 <body>
-  <div class="topbar"><span class="topbar-phone">the 6-week articulation bootcamp</span><span class="topbar-desktop" id="start-banner">we start oct 26</span></div>
+  <div class="topbar"><span class="topbar-phone">the 6-week articulation bootcamp</span><span class="topbar-desktop" id="start-banner">we start jan 4</span></div>
   <main>
     <!-- ================= HERO ================= -->
     <header class="hero" id="join">
       <div class="hero-grid">
       <p class="hero-eyebrow">the 6-week articulation bootcamp</p>
       <h1><span>let’s get</span> <em>dangerously</em> <span>articulate.</span></h1>
-      <p class="hero-lede">a 6-week hands-on bootcamp for daily speech practice to stop shrinking your voice, speak with conviction, and make people listen.</p>
+      <p class="hero-lede">a 6-week bootcamp for daily speech practice <br class="br-mobile" />to train your articulation</p>
       <figure class="hero-figure">
         <div class="hero-journey">
           <span class="hj-card hj-from">I went from<br />blacking out<br />on stage</span>
@@ -1586,16 +1585,15 @@
         <a class="cta when-closed" href="waitlist.html">hop on the waitlist to stay updated <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
         <a class="cta when-open" href="#outcomes">I'm ready to get my reps in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
         <div class="hero-kickoff when-open" id="kickoff" hidden>
-          <p class="hero-kickoff-label">kickoff in</p>
-          <div class="hero-countdown" id="countdown" aria-label="time until kickoff"></div>
+          <p class="hero-kickoff-label">doors close in</p>
+          <div class="hero-countdown" id="countdown" aria-label="time until doors close"></div>
         </div>
-        <p class="doors-note when-open">starts oct 26 · doors close oct 25</p>
+        <p class="doors-note when-open">starts jan 4 · doors close dec 31</p>
       </div>
       <script>
-        // Counts down to the first day (midnight Eastern); the kickoff block stays hidden without JS and after the start
+        // Counts down to doors closing (midnight Eastern, end of dec 31); the block stays hidden without JS, and at zero the page becomes the waitlist
         (function () {
           var start = window.DOORS_CLOSE;
-          var banner = document.getElementById("start-banner");
           var box = document.getElementById("kickoff");
           var out = document.getElementById("countdown");
           function pad(n) { return String(n).padStart(2, "0"); }
@@ -1603,7 +1601,6 @@
           function tick() {
             var left = Math.floor((start - Date.now()) / 1000);
             if (left <= 0) {
-              banner.textContent = "we started oct 26";
               box.hidden = true;
               document.documentElement.classList.add("doors-closed");
               location.replace("waitlist.html" + location.search);
@@ -1686,6 +1683,18 @@
         })();
       </script>
     </header>
+
+    <!-- ================= TESTIMONIALS (TOP) ================= -->
+    <div class="tm-top" aria-label="what cohort 1 students said">
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/20-two-months.jpg?v=2" alt="hey mona! thank u again for the bootcamp that was amazing, i&#x27;m so happy i followed along for 2 months!" width="760" height="188" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/19-thank-you-6-weeks.jpg?v=2" alt="Thank you Mona for the last 6 weeks, you were amazing and brilliant. Much love!" width="760" height="270" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/06-smashed-it.jpg?v=3" alt="Genuinely I think you absolutely smashed it. I got a lot of value from this course and it&#x27;s helped me gain more confidence and awareness of myself. I&#x27;m sure others are feeling the same." width="760" height="388" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/21-week-one-fun.jpg?v=2" alt="I&#x27;m still on week one but it&#x27;s been so fun!!" width="760" height="169" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/23-foundation-and-confidence.jpg?v=2" alt="I&#x27;ve been following Mona for some time, and seeing her progression gave me the vote of confidence to make the investment. The bootcamp was incredibly helpful. She put together thoughtful lessons and provided numerous opportunities to practice those lessons. It also offered an honest light on my strengths (which at times I don&#x27;t acknowledge) and blind spots. While my public speaking journey has a ways to go, this bootcamp provided the foundation and confidence to continue practicing and honing my skills. Thank you Mona!" width="760" height="554" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/13-changed-how-i-think.jpg?v=3" alt="Thank you for the Articulation Bootcamp. The lessons and drills I&#x27;ve done so far have already changed how I think about speaking, and I really appreciate the care you put into them." width="760" height="391" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/17-two-languages.jpg?v=3" alt="I did it! I recorded myself in English and my native language (I want to improve in both). The pen method really made speaking easier like wow!" width="760" height="377" decoding="async" /></figure>
+    </div>
+    <a class="tm-top-link" href="#testimonials">more from cohort 1 ↓</a>
 
     <!-- ================= UNTAUGHT ================= -->
     <section class="untaught" aria-labelledby="untaught-title">
@@ -1831,12 +1840,12 @@
       <div class="roadmap-wrap">
       <svg class="roadmap-path" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 9" /></svg>
       <ol class="roadmap">
-        <li><b>pronunciation drills</b><span class="roadmap-plus">+ daily 1 min speaking practice</span><span>warm up your mouth muscles for clean sounds and gain awareness of which syllables you mumble</span></li>
-        <li><b>rhythm, pitch &amp; volume drills</b><span class="roadmap-plus">+ daily 1 min speaking practice</span><span>add vocal variety with rhythm in your speech. vary your speed of speech and change your volume</span></li>
-        <li><b>tone &amp; pausing drills</b><span class="roadmap-plus">+ daily 1 min speaking practice</span><span>learn how to use your voice to elicit different emotions and how to pause effectively</span></li>
-        <li><b>shadowing drills</b><span class="roadmap-plus">+ daily 1 min speaking practice</span><span>copy a speaker you admire: their pace, their energy, the way they land a point. this was the first exercise I did on my page, and it’s quite helpful</span></li>
-        <li><b>stage presence and audience engagement tips</b><span class="roadmap-plus">+ daily 1 min speaking practice</span><span>we’ll work on how to look and feel confident when public speaking, get over the fear of being judged, and speak in a way that keeps the audience’s attention</span></li>
-        <li><b>storytelling &amp; humor tips</b><span class="roadmap-plus">+ daily 1 min speaking practice</span><span>I’ll teach you what I know about keeping an audience engaged, plus a few humor tips I learned in my (very short) stand-up comedy endeavor</span></li>
+        <li><b>pronunciation drills</b><span>warm up your mouth muscles for clean sounds and gain awareness of which syllables you mumble</span></li>
+        <li><b>rhythm, pitch &amp; volume drills</b><span>add vocal variety with rhythm in your speech. vary your speed of speech and change your volume</span></li>
+        <li><b>tone &amp; pausing drills</b><span>learn how to use your voice to elicit different emotions and how to pause effectively</span></li>
+        <li><b>shadowing drills</b><span>copy a speaker you admire: their pace, their energy, the way they land a point. this was the first exercise I did on my page, and it’s quite helpful</span></li>
+        <li><b>storytelling &amp; humor tips</b><span>I’ll teach you what I know about keeping an audience engaged, plus a few humor tips I learned in my (very short) stand-up comedy endeavor</span></li>
+        <li><b>stage presence and audience engagement tips</b><span>we’ll work on how to look and feel confident when public speaking, get over the fear of being judged, and speak in a way that keeps the audience’s attention</span></li>
       </ol>
       </div>
       <script>
@@ -2018,63 +2027,87 @@
     <section class="outcomes-section" id="outcomes">
       <h2>what you'll leave with</h2>
       <ul class="outcomes">
-        <li><div><b>36 speeches on camera</b><p>you'll do the reps of speaking for 1 min on a topic. everyone in the cohort does the same topic, so you have extra accountability to show up</p></div></li>
-        <li><div><b>30 articulation drills + tips from me</b><p>I'll share every exercise that's worked for me this past year, to help you add vocal variety, avoid going blank, and overcome your fear of public speaking</p></div></li>
-        <li><div><b>6 rounds of feedback from the cohort</b><p>get feedback from each other on what you’ve done well + what to improve</p></div></li>
-        <li><div><b>3 live zooms</b><p>practice public speaking with fun games + debates w/ no stakes</p></div></li>
-        <li><div><b>10-minute daily speaking routine</b><p>I'll share what I (try to) do every day to help train my speech muscles, so you can keep practicing long after the bootcamp ends</p></div></li>
-        <li><div><b>correct your speech habits</b><p>gain awareness of your filler words, the words you tend to mumble, and when you speak too fast or too slow</p></div></li>
-        <li><div><b>hear a difference in your speech</b><p>I promise you'll notice a difference in how you speak! you've (prob) never intentionally trained your speech before, so you'll pick up on lots of things you didn't even realize</p></div></li>
+        <li><div><b>daily 1 min speaking practice</b><p>this is the thing that students from cohort 1 have found to be the most useful! Getting in the daily reps forces you to practice a little bit every day, and over time, you'll notice little shifts that make you sound more articulate</p></div></li>
+        <li><div><b>daily articulation drills + tips</b><p>I'll share every exercise that's worked for me this past year, to help you add vocal variety, avoid going blank, and overcome your fear of public speaking</p></div></li>
+        <li><div><b>weekly feedback on your speaking habits</b><p>get feedback from each other on what you’ve done well + what to improve</p></div></li>
+        <li><div><b>live zooms to practice speaking</b><p>weekly live zooms to practice real public speaking in a low stakes, supportive environment - we'll be doing different sessions to practice prepared speaking, impromptu speaking, and playing fun games + debates</p></div></li>
       </ul>
-      <div class="pricing when-open" id="offer">
-        <div class="price-card featured">
-          <span class="price-badge">best deal</span>
-          <p class="price">$297</p>
-          <p class="price-label">pay in full</p>
-          <a class="cta" href="checkout.html?plan=full">sign me up <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg></a>
-        </div>
-        <div class="price-card">
-          <p class="price">$165<small>x2</small></p>
-          <p class="price-label">split pay</p>
-          <a class="cta cta-outline" href="checkout.html?plan=split">split it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg></a>
-        </div>
-      </div>
-      <p class="doors-note when-open">doors close oct 25th<br />we start oct 26th</p>
     </section>
+
+    <!-- ================= TESTIMONIALS ================= -->
+    <section class="testimonials" id="testimonials" aria-labelledby="testimonials-title">
+      <p class="tm-eyebrow">from cohort 1</p>
+      <h2 id="testimonials-title">don't just take my word for it</h2>
+      <div class="tm-wall is-collapsed" id="tm-wall">
+        <figure class="tm-card"><img src="images/testimonials/01-struggled-to-express.jpg?v=2" alt="As someone who has always struggled to express herself clearly, I found this bootcamp incredibly helpful. It gave me a structured way to practice mapping out what I want to say. I&#x27;d wondered for a long time how to improve my speaking, and this was the first concrete step I took. I haven&#x27;t looked back since!" width="760" height="551" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/02-told-a-story.jpg?v=2" alt="Around the 5th week of bootcamp, I told a story I thought was funny to a group of friends that I&#x27;ve only recently met. This was a pretty significant moment, as I normally shy out of being a storyteller with newer people. I caught myself actually thinking about my pacing, pauses, and where to put emphasis. My friends were locked in, and I felt some confidence knowing that I could create suspense and incorporate humor in a way that flowed. Later, one of my friends mentioned, “Bro, you def got more stories right, that was hilarious.” Short compliment, but that meant a ton to me!" width="760" height="1160" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/03-day-1-vs-today.jpg?v=2" alt="I have the 10 min recording of my day 1 speech and I recorded today&#x27;s 5 min speech. The differences I noticed: I was more confident in front of the camera, had less fumbles and filler words, was less fidgety, could intentionally add vocal variety and tonality, and could intentionally pause to take a breath and calm my nerves before speaking." width="760" height="938" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/04-quite-shy.jpg?v=2" alt="I&#x27;m still working on it, but recording the one-minute videos every day and getting feedback from others in the bootcamp really built up my confidence, especially since I&#x27;m quite shy. I also loved the Off the Cuff feedback website. It made me more intentional about what I say and helped me practice speaking in clear, complete sentences." width="760" height="606" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/08-how-i-improved.jpg?v=2" alt="In the first week and two, I was a lot more mindful of filler words and was able to cut them out almost entirely by the 3rd week. I paid a lot more attention to my pacing and pauses, so I don&#x27;t seem like I&#x27;m word-hunting. Finally, PREP helped me hone in on the fact that all my speeches should have a point, so I can maintain a train of thought and ensure audience-focused substance." width="760" height="1084" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/09-day-3-structured.jpg?v=2" alt="Day 2: I loved the new tip about word association! I was surprised to come up with a few solid points of view, and the drills have been really helpful. Even though it&#x27;s only Day 3, I already feel like my thoughts are structured differently, and I&#x27;m much more aware of the words I use and how I speak." width="760" height="737" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/10-weekly-goals.jpg?v=2" alt="The small weekly goals were one of my favorite parts. They kept me learning and practicing without ever feeling overwhelmed. If you ever create a virtual mini Toastmasters as an extension of the bootcamp, I would definitely join!" width="760" height="424" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/11-pen-surprisingly-effective.jpg?v=2" alt="Pen and mouth drill was surprisingly effective!! Felt like the words rolled out of my mouth with clarity after that. And the 1-min prep practice is def helping me realize some habits to improve on, like pausing to word-hunt and filler words." width="760" height="544" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/07-blown-away.jpg?v=2" alt="I&#x27;m blown away how that pen in mouth practice made speaking so much easier. WOW!" width="760" height="204" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/14-first-video.jpg?v=2" alt="I did it!! I recorded my first video! Writing my thoughts on paper was super useful. I practiced it a few times out loud and three times with Speech Pact, which really helped me improve the overall message. Oh and the pen in mouth drill, so interesting and really worked!" width="760" height="1130" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/12-prep-word-association.jpg?v=2" alt="I really love the PREP framework and word association techniques you&#x27;ve taught. They&#x27;ve helped me organise my thoughts and think in a more structured and insightful way." width="760" height="435" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/16-prep-speech-pact.jpg?v=2" alt="Finally recorded this one! Super eye-opening to run this through Speech Pact. The PREP framework is so helpful! I also realized at 55 seconds in that I didn&#x27;t have enough time to close it, so will definitely keep working on that." width="760" height="531" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/18-more-comfortable.jpg?v=2" alt="Completed this today. I can observe getting more comfortable speaking for 1 min, reducing the filler words. Thank you." width="760" height="285" loading="lazy" decoding="async" /></figure>
+      </div>
+      <div class="tm-more"><button type="button" class="cta cta-outline" id="tm-more" aria-controls="tm-wall" aria-expanded="false">read more from cohort 1</button></div>
+      <script>
+        // The wall starts trimmed to the strongest few; the button shows the rest
+        (function () {
+          var wall = document.getElementById("tm-wall"), btn = document.getElementById("tm-more");
+          btn.addEventListener("click", function () {
+            wall.classList.remove("is-collapsed");
+            btn.setAttribute("aria-expanded", "true");
+            btn.parentNode.hidden = true;
+          });
+        })();
+      </script>
+    </section>
+
+    <!-- ================= OFFER ================= -->
+    <div class="offer when-open" id="offer">
+      <div class="offer-copy">
+        <h2>make this the resolution you actually keep</h2>
+        <ul class="offer-points">
+          <li>daily one-minute speech practice</li>
+          <li>daily tips + drills from me</li>
+          <li>cohort feedback + live Zoom practice</li>
+        </ul>
+      </div>
+      <div class="offer-pay">
+        <div class="pricing">
+          <div class="price-card featured">
+            <span class="price-badge">best deal</span>
+            <p class="price">$297</p>
+            <p class="price-label">pay in full</p>
+            <a class="cta" href="checkout.html?plan=full">sign me up <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg></a>
+          </div>
+          <div class="price-card">
+            <p class="price">$165<small>x2</small></p>
+            <p class="price-label">split pay</p>
+            <a class="cta cta-outline" href="checkout.html?plan=split">split it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg></a>
+          </div>
+        </div>
+        <p class="doors-note">doors close dec 31st<br />we start jan 4th</p>
+      </div>
+    </div>
 
     <!-- ================= STORY: HI, I'M MONA ================= -->
     <section class="about">
-      <p class="about-hi">hi, I'm mona 👋</p>
-      <div class="story about-grid">
-        <img class="about-photo" src="images/honest-mona.jpg" alt="Mona taking a selfie on a rooftop, shading her eyes from the sun" width="750" height="1000" loading="lazy" />
+      <div class="about-head">
+        <img class="about-photo" src="images/mona-avatar.jpg?v=3" alt="Mona smiling, standing in front of a hedge" width="480" height="480" loading="lazy" />
+        <p class="about-hi">hi, I'm mona 👋</p>
+      </div>
+      <div class="story">
         <div class="story-text">
           <p>This year, I made a New Year's resolution: <b>stop being scared of public speaking</b>. I was so tired of not showing up the way I wanted to - both at work and in day to day.</p>
-          <p>I started <b>giving speeches at Toastmasters every week</b> while trying (a billion) articulation drills at home. I started posting my progress online and have somehow built a community of <b>300k+ people who all want to improve their speech</b>!</p>
-          <p>10 months later, <b>I’ve truly improved so much as a speaker</b>. <b>My confidence has also skyrocketed</b>.</p>
+          <p>I started giving speeches at Toastmasters every week while trying (a billion) articulation drills at home. I started posting my progress online and have somehow built a community of <b>300k+ people who all want to improve their speech</b>!</p>
+          <p>10 months later, I’ve truly improved so much as a speaker. My confidence has also skyrocketed.</p>
           <p>I’ve condensed everything I’ve learned into this bootcamp - all the best drills and tips. This is your chance to hold yourself accountable and commit to training your speech!</p>
-          <p class="about-shout">I’m going to teach you (almost) everything I know about speech</p>
         </div>
-      </div>
-    </section>
-
-    <!-- ================= DAY 1 VS DAY 30 ================= -->
-    <section class="difference">
-      <h2>see the difference after 30 days of practice</h2>
-      <div class="compare">
-        <figure>
-          <video src="videos/day-1-of-30.mp4" poster="images/day-1-of-30-poster.jpg" controls playsinline preload="none" width="720" height="1280"></video>
-          <figcaption>day 1</figcaption>
-        </figure>
-        <div class="compare-arrow">
-          <svg viewBox="0 0 140 90" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 62 C 26 18, 70 10, 74 40 C 77 64, 46 66, 50 46 C 55 22, 98 22, 130 44" />
-            <path d="M114 30 L131 45 L110 52" />
-          </svg>
-        </div>
-        <figure>
-          <video src="videos/day-30-of-30.mp4" poster="images/day-30-of-30-poster.jpg" controls playsinline preload="none" width="720" height="1280"></video>
-          <figcaption>day 30</figcaption>
-        </figure>
       </div>
     </section>
 
@@ -2110,11 +2143,10 @@
           });
         })();
       </script>
-      <p class="levelset-shout">if I can do it,<br />you can do it too</p>
       <div class="levelset-copy">
-      <h2><span class="levelset-fr">but let's be fr,</span> this isn't a magic fix.</h2>
-      <p>you've been <b>unconsciously training the way you talk your whole life</b>. 6 weeks won't undo all of it</p>
-      <p>what this bootcamp will do is <b>kickstart your journey of intentionally training your communication skills</b>. you’ll gain awareness of your speech patterns, and I promise you’ll hear a big difference at the end of it.</p>
+      <h2>if I can do it, <span class="levelset-fr">you can do it too</span></h2>
+      <p>you've been unconsciously training the way you speak and talk your whole life.</p>
+      <p>these 6 weeks will help you <b>kickstart your journey of intentionally training your communication skills</b>. you’ll gain awareness of your speech patterns, and I promise you’ll hear a big difference at the end of it.</p>
       <div class="levelset-cta"><a class="cta when-open" href="#outcomes">sign me up</a><a class="cta when-closed" href="waitlist.html">hop on the waitlist</a></div>
       </div>
     </section>
@@ -2124,8 +2156,8 @@
       <h2>questions</h2>
       <details>
         <summary>when does it start?</summary>
-        <p class="when-open">we start monday, oct 26th and go for 6 weeks. doors close oct 25th, so <a href="#offer">grab your spot</a> before then 😊</p>
-        <p class="when-closed">this round started monday, oct 26th and runs for 6 weeks. doors are closed for now, but <a href="waitlist.html">hop on the waitlist</a> to hear when the next one opens 😊</p>
+        <p class="when-open">we start monday, jan 4th and go for 6 weeks. doors close dec 31st, so <a href="#offer">grab your spot</a> before then 😊</p>
+        <p class="when-closed">this round started monday, jan 4th and runs for 6 weeks. doors are closed for now, but <a href="waitlist.html">hop on the waitlist</a> to hear when the next one opens 😊</p>
       </details>
       <details>
         <summary>what if I'm really, really shy?</summary>
@@ -2158,15 +2190,14 @@
       </details>
     </section>
 
-    <!-- ================= P.S. CARD ================= -->
-    <section class="ps-section">
-      <div class="ps">
-        <p>when I first started, I wasn’t even sure you could actually improve your speech.</p>
-        <p>I proved to myself (and hopefully to anyone who’s followed along) that speech is very much trainable.</p>
-        <p>it's time to get in on the action</p>
-        <p class="sig">see you at the mic. – mona</p>
-        <div class="ps-cta"><a class="cta when-open" href="#outcomes">sign me up</a><a class="cta when-closed" href="waitlist.html">hop on the waitlist</a></div>
+    <!-- ================= CLOSING TESTIMONIALS ================= -->
+    <section class="tm-closing" aria-label="more from cohort 1">
+      <div class="tm-top tm-bottom">
+          <figure class="tm-card"><img src="images/testimonials/22-audio-visual-review.jpg?v=3" alt="Done!! The audio and visual review from Day 1 helped me realize a few things about my speech and body language!!" width="760" height="372" loading="lazy" decoding="async" /></figure>
+          <figure class="tm-card"><img src="images/testimonials/05-prep-glanced-down.jpg?v=3" alt="Just finished mine! The PREP structure has really helped me avoid rambling and pausing. I had my PREP notes in front of me while recording, but I tried not to rely on them. I glanced down five times. That&#x27;s real progress! When I started this journey, I used to read directly off my slides and notes." width="760" height="655" loading="lazy" decoding="async" /></figure>
+          <figure class="tm-card"><img src="images/testimonials/15-pen-game-changer.jpg?v=3" alt="I truly love the pen and mouth drill, I have been practicing this all day, such a game changer!! It makes me feel even better just talking normal. Thank you Mona." width="760" height="384" loading="lazy" decoding="async" /></figure>
       </div>
+      <div class="ps-cta"><a class="cta when-open" href="#outcomes">sign me up</a><a class="cta when-closed" href="waitlist.html">hop on the waitlist</a></div>
     </section>
 
     <footer>&copy; 2026 JINY LLC &middot; <a href="terms.html">terms</a> &middot; <a href="privacy.html">privacy</a></footer>

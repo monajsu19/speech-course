@@ -1,10 +1,11 @@
-// Invites paying buyers to the Circle community and puts each one in a cohort of about 100 people.
+// Invites paying buyers to the Circle community and puts everyone from the current run in one cohort.
+// Each run is one cohort: the October 2026 run was Cohort 1, the January 2027 run is Cohort 2.
 // A cohort is its own space group ("Cohort N") holding two private spaces only its members can see,
 // Weekly Feedback and Daily Drop, plus a matching member tag. Circle emails the buyer an invite to set a
 // password and join. Split-plan buyers get in after their 1st payment, same as full-pay.
 //
-// The weekly-feedback function uses the rest of this file to open the Weekly Feedback spaces for posting for
-// 48 hours each Saturday, and to fold a small last cohort into the others when the course starts.
+// The weekly-feedback function uses the rest of this file to open the current cohort's Weekly Feedback space
+// for posting for 48 hours each Saturday.
 //
 // Secrets (Supabase dashboard → Edge Functions → Secrets). Until CIRCLE_API_TOKEN is set, buyers just aren't invited:
 //   CIRCLE_API_TOKEN          Circle → Developers → Tokens, type "Admin v2" (needs the Business plan or above)
@@ -15,15 +16,16 @@ import { rest } from "./db.ts";
 
 const API = "https://app.circle.so/api/admin/v2";
 
-// Articulation Bootcamp, October 2026 run. For the next run, change these (and start a fresh circle_cohorts table).
-const RUN = { label: "Oct 2026", slug: "oct-2026" };
-const COURSE_START = Date.UTC(2026, 9, 26); // Monday Oct 26
+// Articulation Bootcamp, January 2027 run. For the next run, change these and bump COHORT.
+const RUN = { label: "Jan 2027", slug: "jan-2027" };
+// Every buyer in this run joins this cohort
+const COHORT = 2;
+// When this run opened for sales: a cohort row made before this belongs to an earlier run
+const RUN_OPENED = Date.UTC(2026, 11, 1);
+const COURSE_START = Date.UTC(2027, 0, 4); // Monday Jan 4
 const WEEKS = 6;
 // Spaces every buyer joins, whatever their cohort: the course, Live Sessions, Announcements
 const SHARED_SPACE_IDS = [2874676, 2874719, 2903351];
-const COHORT_SIZE = 100;
-// At the course start, a last cohort smaller than this is split up among the others
-const MIN_COHORT_SIZE = 50;
 
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
@@ -31,9 +33,6 @@ const DAY = 24 * HOUR;
 // before anyone, anywhere, has reached that day
 const EARLIEST_ZONE_OFFSET = 14 * HOUR;
 const POSTING_HOURS = 48;
-
-// Cohorts fill in order until the course starts; after that, late buyers join the smallest cohort
-export const FILL_CUTOFF = new Date(COURSE_START - EARLIEST_ZONE_OFFSET);
 
 // The week whose Saturday posting window is open at `now`, or null between windows
 export function openWeek(now = Date.now()): number | null {
@@ -253,13 +252,33 @@ async function tag(email: string, tagId: number): Promise<void> {
   if (!res.ok && res.status !== 422) throw new Error(`Circle tag ${res.status}: ${await res.text()}`);
 }
 
+// Puts a paid order in this run's cohort and returns its number; an order that already has one keeps it
+async function assignCohort(orderId: string): Promise<number> {
+  const [order] = await rest(`checkout_orders?id=eq.${orderId}&select=cohort`, { method: "GET" });
+  if (order?.cohort) return order.cohort;
+  // Make the cohort's row the first time anyone lands in it; Circle setup fills in its ids
+  await rest("circle_cohorts?on_conflict=number", {
+    method: "POST",
+    headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+    body: JSON.stringify({ number: COHORT }),
+  });
+  // Safety check: if the October run was ever split into more than one cohort, its "Cohort 2" already holds this
+  // number, and this run must not be put into it
+  const [row] = await rest(`circle_cohorts?number=eq.${COHORT}&select=created_at`, { method: "GET" });
+  if (new Date(row.created_at).getTime() < RUN_OPENED) {
+    throw new Error(`cohort ${COHORT} belongs to an earlier run; pick an unused COHORT number in circle.ts`);
+  }
+  await rest(`checkout_orders?id=eq.${orderId}&cohort=is.null`, {
+    method: "PATCH",
+    body: JSON.stringify({ cohort: COHORT }),
+  });
+  return COHORT;
+}
+
 export async function addToCircle(order: { id: string; name: string; email: string }): Promise<void> {
   if (!token()) return;
 
-  const n = await rest("rpc/assign_cohort", {
-    method: "POST",
-    body: JSON.stringify({ order_id: order.id, capacity: COHORT_SIZE, fill_cutoff: FILL_CUTOFF.toISOString() }),
-  });
+  const n = await assignCohort(order.id);
   const cohort = await ensureCohort(n);
   const sharedSpaceIds = [...new Set([...SHARED_SPACE_IDS, ...ids("CIRCLE_SPACE_IDS")])];
   const sharedTagIds = ids("CIRCLE_MEMBER_TAG_IDS");
@@ -291,13 +310,13 @@ export async function addToCircle(order: { id: string; name: string; email: stri
   });
 }
 
-// Brings every cohort's Weekly Feedback space in line with the schedule: open (with that week's pinned post) during a
+// Brings this run's Weekly Feedback space in line with the schedule: open (with that week's pinned post) during a
 // Saturday window, closed otherwise. Safe to run as often as you like; spaces already right are skipped.
 export async function syncPostingWindows(now = Date.now()): Promise<string[]> {
   if (!token()) return [];
   const week = openWeek(now);
   const cohorts = await rest(
-    "circle_cohorts?circle_space_id=not.is.null&select=number,circle_space_id,posting_week,weekly_post_id&order=number",
+    `circle_cohorts?number=eq.${COHORT}&circle_space_id=not.is.null&select=number,circle_space_id,posting_week,weekly_post_id`,
     { method: "GET" },
   );
   const done: string[] = [];
@@ -326,53 +345,5 @@ export async function syncPostingWindows(now = Date.now()): Promise<string[]> {
     });
     done.push(`opened week ${week} for cohort ${c.number}`);
   }
-  return done;
-}
-
-// At the course start, splits a last cohort smaller than MIN_COHORT_SIZE among the others, one person
-// at a time into whichever is smallest, then deletes its spaces, group and tag. Nothing has been posted yet,
-// since the first window is the first Saturday. Does nothing before FILL_CUTOFF or once cohorts are even.
-export async function foldSmallCohort(now = Date.now()): Promise<string[]> {
-  if (!token() || now < FILL_CUTOFF.getTime()) return [];
-
-  const cohorts: (Cohort & { size: number })[] = (await rest(
-    "circle_cohorts?select=number,circle_group_id,circle_space_id,circle_daily_space_id,circle_tag_id,checkout_orders(count)&order=number",
-    { method: "GET" },
-  )).map((c: any) => ({ ...c, size: c.checkout_orders[0]?.count ?? 0 }));
-  if (cohorts.length < 2) return [];
-
-  const last = cohorts[cohorts.length - 1];
-  if (last.size >= MIN_COHORT_SIZE) return [];
-  const others = cohorts.slice(0, -1);
-
-  const members = await rest(`checkout_orders?cohort=eq.${last.number}&select=id,email,circle_synced_at`, {
-    method: "GET",
-  });
-  const done: string[] = [];
-  for (const m of members) {
-    const target = others.reduce((a, b) => (b.size < a.size ? b : a));
-    // Someone not set up in Circle yet only needs the new cohort number; their setup will use it
-    if (m.circle_synced_at) {
-      await addToCohort(m.email, await ensureCohort(target.number));
-      for (const spaceId of [last.circle_space_id, last.circle_daily_space_id]) {
-        if (!spaceId) continue;
-        await circle(`/space_members?email=${encodeURIComponent(m.email)}&space_id=${spaceId}`, { method: "DELETE" });
-      }
-      if (last.circle_tag_id) {
-        await circle(`/tagged_members?user_email=${encodeURIComponent(m.email)}&member_tag_id=${last.circle_tag_id}`, { method: "DELETE" });
-      }
-    }
-    await rest(`checkout_orders?id=eq.${m.id}`, { method: "PATCH", body: JSON.stringify({ cohort: target.number }) });
-    target.size++;
-    done.push(`moved ${m.email} from cohort ${last.number} to ${target.number}`);
-  }
-
-  for (const spaceId of [last.circle_space_id, last.circle_daily_space_id]) {
-    if (spaceId) await circle(`/spaces/${spaceId}`, { method: "DELETE" });
-  }
-  if (last.circle_group_id) await circle(`/space_groups/${last.circle_group_id}`, { method: "DELETE" });
-  if (last.circle_tag_id) await circle(`/member_tags/${last.circle_tag_id}`, { method: "DELETE" });
-  await rest(`circle_cohorts?number=eq.${last.number}`, { method: "DELETE" });
-  done.push(`removed cohort ${last.number}`);
   return done;
 }

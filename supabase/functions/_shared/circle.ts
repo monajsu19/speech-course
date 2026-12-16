@@ -1,8 +1,9 @@
 // Invites paying buyers to the Circle community and puts everyone from the current run in one cohort.
 // Each run is one cohort: the October 2026 run was Cohort 1, the January 2027 run is Cohort 2.
-// A cohort is its own space group ("Cohort N") holding two private spaces only its members can see,
-// Weekly Feedback and Daily Drop, plus a matching member tag. Circle emails the buyer an invite to set a
-// password and join. Split-plan buyers get in after their 1st payment, same as full-pay.
+// A cohort is a space group ("Cohort N") set up by hand in the Circle admin, with the run's course, Weekly Feedback,
+// Introduce Yourself and Announcements spaces, plus a matching member tag. CIRCLE_COHORT below holds their ids.
+// Circle emails the buyer an invite to set a password and join. Split-plan buyers get in after their 1st payment,
+// same as full-pay.
 //
 // The weekly-feedback function uses the rest of this file to open the current cohort's Weekly Feedback space
 // for posting for 48 hours each Saturday.
@@ -16,16 +17,24 @@ import { rest } from "./db.ts";
 
 const API = "https://app.circle.so/api/admin/v2";
 
-// Articulation Bootcamp, January 2027 run. For the next run, change these and bump COHORT.
-const RUN = { label: "Jan 2027", slug: "jan-2027" };
+// Articulation Bootcamp, January 2027 run. For the next run, bump COHORT and update CIRCLE_COHORT below.
 // Every buyer in this run joins this cohort
 const COHORT = 2;
 // When this run opened for sales: a cohort row made before this belongs to an earlier run
 const RUN_OPENED = Date.UTC(2026, 11, 1);
 const COURSE_START = Date.UTC(2027, 0, 4); // Monday Jan 4
 const WEEKS = 6;
-// Spaces every buyer joins, whatever their cohort: the course, Live Sessions, Announcements
-const SHARED_SPACE_IDS = [2874676, 2874719, 2903351];
+// This run's cohort in Circle (Cohort 2 · Jan 2027). Made by hand in the Circle admin, so for the next run
+// set up its space group, spaces and tag there first, then put their ids here.
+const CIRCLE_COHORT = {
+  groupId: 1272039,
+  weeklyFeedbackSpaceId: 2988725,
+  // Articulation Bootcamp - Cohort 2 (course), Weekly Feedback, Introduce Yourself, Announcements
+  spaceIds: [2988724, 2988725, 2988726, 2990232],
+  tagId: 324542,
+};
+// Spaces every buyer joins, whatever their cohort: Live Sessions
+const SHARED_SPACE_IDS = [2874719];
 
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
@@ -81,140 +90,6 @@ async function createPost(spaceId: number, name: string, paragraphs: string[], p
   return res.post?.id ?? res.id;
 }
 
-// circle_space_id is the cohort's Weekly Feedback space
-type Cohort = {
-  number: number;
-  circle_group_id: number | null;
-  circle_space_id: number | null;
-  circle_daily_space_id: number | null;
-  circle_tag_id: number | null;
-};
-
-async function getCohort(n: number): Promise<Cohort> {
-  const [cohort] = await rest(
-    `circle_cohorts?number=eq.${n}&select=number,circle_group_id,circle_space_id,circle_daily_space_id,circle_tag_id`,
-    { method: "GET" },
-  );
-  return cohort;
-}
-
-async function saveCohort(n: number, patch: Record<string, unknown>): Promise<void> {
-  await rest(`circle_cohorts?number=eq.${n}`, { method: "PATCH", body: JSON.stringify(patch) });
-}
-
-function cohortSlug(kind: "cohort" | "weekly-feedback" | "daily-drop", n: number): string {
-  return kind === "cohort" ? `${RUN.slug}-cohort-${n}` : `${kind}-${RUN.slug}-cohort-${n}`;
-}
-
-async function findBySlug(path: "/spaces" | "/space_groups", slug: string): Promise<number | null> {
-  for (let page = 1; ; page++) {
-    const res = await circle(`${path}?per_page=100&page=${page}`);
-    const found = res?.records?.find((r: any) => r.slug === slug);
-    if (found) return found.id;
-    if (!res?.has_next_page) return null;
-  }
-}
-
-// A private space in the cohort's group, hidden from everyone outside the cohort
-async function createCohortSpace(groupId: number, name: string, slug: string, emoji: string): Promise<number> {
-  const res = await circle("/spaces", {
-    method: "POST",
-    body: JSON.stringify({
-      space_group_id: groupId,
-      name,
-      slug,
-      emoji,
-      space_type: "basic",
-      is_private: true,
-      is_hidden_from_non_members: true,
-    }),
-  });
-  return (res.space?.id ?? res.id) as number;
-}
-
-// Creates the cohort's space group, its two private spaces (each with a pinned welcome post) and its
-// member tag the first time someone lands in it. Each id is saved as soon as it exists, so a retry after
-// a failure picks up where it stopped. Weekly Feedback posting starts closed; the weekly-feedback function
-// opens it on Saturdays.
-async function ensureCohort(n: number): Promise<Cohort> {
-  const cohort = await getCohort(n);
-  if (cohort.circle_group_id && cohort.circle_space_id && cohort.circle_daily_space_id && cohort.circle_tag_id) {
-    return cohort;
-  }
-
-  // A claim older than 5 minutes means that caller died partway, so it's safe to take over
-  const claimed = await rest(
-    `circle_cohorts?number=eq.${n}&or=(setup_claimed_at.is.null,setup_claimed_at.lt.${new Date(Date.now() - 5 * 60_000).toISOString()})`,
-    { method: "PATCH", body: JSON.stringify({ setup_claimed_at: new Date().toISOString() }) },
-  );
-  if (!claimed.length) throw new Error(`cohort ${n} is being set up by another request; Stripe will retry`);
-
-  try {
-    return await setUpCohort(cohort);
-  } catch (err) {
-    // Let the next attempt start right away instead of waiting out the claim
-    await saveCohort(n, { setup_claimed_at: null });
-    throw err;
-  }
-}
-
-async function setUpCohort(cohort: Cohort): Promise<Cohort> {
-  const n = cohort.number;
-  let groupId = cohort.circle_group_id ?? await findBySlug("/space_groups", cohortSlug("cohort", n));
-  if (!groupId) {
-    const res = await circle("/space_groups", {
-      method: "POST",
-      body: JSON.stringify({
-        name: `Cohort ${n}`,
-        slug: cohortSlug("cohort", n),
-        is_hidden_from_non_members: true,
-        hide_non_member_spaces_from_sidebar: true,
-        allow_members_to_create_spaces: false,
-      }),
-    });
-    groupId = (res.space_group?.id ?? res.id) as number;
-  }
-  await saveCohort(n, { circle_group_id: groupId });
-
-  let spaceId = cohort.circle_space_id ?? await findBySlug("/spaces", cohortSlug("weekly-feedback", n));
-  if (!spaceId) {
-    spaceId = await createCohortSpace(groupId, "Weekly Feedback", cohortSlug("weekly-feedback", n), "🔍");
-    await createPost(spaceId, `Welcome to Cohort ${n} 👋`, [
-      "This is your cohort's private Weekly Feedback space. Only the people in your cohort can see it.",
-      "Every Saturday it opens for 48 hours. Post your 1-minute impromptu video as a new post here, then leave feedback on your cohort-mates' videos.",
-    ], true);
-    // Admins can post in a closed space, so the welcome post above goes up first
-    await circle(`/spaces/${spaceId}`, { method: "PUT", body: JSON.stringify({ is_post_disabled: true }) });
-  }
-  await saveCohort(n, { circle_space_id: spaceId });
-
-  let dailyId = cohort.circle_daily_space_id ?? await findBySlug("/spaces", cohortSlug("daily-drop", n));
-  if (!dailyId) {
-    dailyId = await createCohortSpace(groupId, "Daily Drop", cohortSlug("daily-drop", n), "🎙️");
-    await createPost(dailyId, `Cohort ${n}'s Daily Drop 🎙️`, [
-      "This is your cohort's private Daily Drop space. Only the people in your cohort can see it.",
-    ], true);
-  }
-  await saveCohort(n, { circle_daily_space_id: dailyId });
-
-  let tagId = cohort.circle_tag_id;
-  if (!tagId) {
-    const res = await circle("/member_tags", {
-      method: "POST",
-      body: JSON.stringify({
-        name: `Cohort ${n} · ${RUN.label}`,
-        is_public: true,
-        display_format: "label",
-        display_locations: { member_directory: true, profile_page: true, post_bio: false },
-      }),
-    });
-    tagId = (res.member_tag?.id ?? res.id) as number;
-  }
-  await saveCohort(n, { circle_tag_id: tagId, setup_claimed_at: null });
-
-  return { number: n, circle_group_id: groupId, circle_space_id: spaceId, circle_daily_space_id: dailyId, circle_tag_id: tagId };
-}
-
 async function isMember(email: string): Promise<boolean> {
   return (await circle(`/community_members/search?email=${encodeURIComponent(email)}`)) !== null;
 }
@@ -234,12 +109,11 @@ async function addToGroup(email: string, groupId: number): Promise<void> {
   await circle("/space_group_members", { method: "POST", body: JSON.stringify({ email, space_group_id: groupId }) });
 }
 
-// Puts a member in the cohort's group, both of its spaces, and its tag
-async function addToCohort(email: string, cohort: Cohort): Promise<void> {
-  await addToGroup(email, cohort.circle_group_id!);
-  await addToSpace(email, cohort.circle_space_id!);
-  await addToSpace(email, cohort.circle_daily_space_id!);
-  await tag(email, cohort.circle_tag_id!);
+// Puts a member in the cohort's group, its spaces, and its tag
+async function addToCohort(email: string): Promise<void> {
+  await addToGroup(email, CIRCLE_COHORT.groupId);
+  for (const id of CIRCLE_COHORT.spaceIds) await addToSpace(email, id);
+  await tag(email, CIRCLE_COHORT.tagId);
 }
 
 async function tag(email: string, tagId: number): Promise<void> {
@@ -256,7 +130,7 @@ async function tag(email: string, tagId: number): Promise<void> {
 async function assignCohort(orderId: string): Promise<number> {
   const [order] = await rest(`checkout_orders?id=eq.${orderId}&select=cohort`, { method: "GET" });
   if (order?.cohort) return order.cohort;
-  // Make the cohort's row the first time anyone lands in it; Circle setup fills in its ids
+  // Make the cohort's row the first time anyone lands in it
   await rest("circle_cohorts?on_conflict=number", {
     method: "POST",
     headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
@@ -278,16 +152,24 @@ async function assignCohort(orderId: string): Promise<number> {
 export async function addToCircle(order: { id: string; name: string; email: string }): Promise<void> {
   if (!token()) return;
 
-  const n = await assignCohort(order.id);
-  const cohort = await ensureCohort(n);
+  await assignCohort(order.id);
+  // Record the Weekly Feedback space on the cohort's row, so the weekly-feedback function knows which space to open
+  await rest(`circle_cohorts?number=eq.${COHORT}&circle_space_id=is.null`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      circle_group_id: CIRCLE_COHORT.groupId,
+      circle_space_id: CIRCLE_COHORT.weeklyFeedbackSpaceId,
+      circle_tag_id: CIRCLE_COHORT.tagId,
+    }),
+  });
   const sharedSpaceIds = [...new Set([...SHARED_SPACE_IDS, ...ids("CIRCLE_SPACE_IDS")])];
   const sharedTagIds = ids("CIRCLE_MEMBER_TAG_IDS");
 
   if (await isMember(order.email)) {
-    // Already in the community (an earlier attempt got partway, or they joined before buying)
+    // Already in the community (an earlier attempt got partway, or they joined before buying, or they're from Cohort 1)
     for (const id of sharedSpaceIds) await addToSpace(order.email, id);
     for (const id of sharedTagIds) await tag(order.email, id);
-    await addToCohort(order.email, cohort);
+    await addToCohort(order.email);
   } else {
     const res = await fetch(`${API}/community_members`, {
       method: "POST",
@@ -296,9 +178,9 @@ export async function addToCircle(order: { id: string; name: string; email: stri
         email: order.email,
         name: order.name.trim(),
         skip_invitation: false,
-        space_group_ids: [cohort.circle_group_id],
-        space_ids: [...sharedSpaceIds, cohort.circle_space_id, cohort.circle_daily_space_id],
-        member_tag_ids: [...sharedTagIds, cohort.circle_tag_id],
+        space_group_ids: [CIRCLE_COHORT.groupId],
+        space_ids: [...sharedSpaceIds, ...CIRCLE_COHORT.spaceIds],
+        member_tag_ids: [...sharedTagIds, CIRCLE_COHORT.tagId],
       }),
     });
     if (!res.ok) throw new Error(`Circle invite ${res.status}: ${await res.text()}`);

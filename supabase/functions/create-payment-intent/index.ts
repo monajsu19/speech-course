@@ -4,7 +4,7 @@
 //   GET   returns the publishable key and plan amounts, so test/live keys are switched in one place
 //   POST  saves the buyer as a Stripe customer and a pending row in public.checkout_orders, then either
 //           plan "full":  a $297 PaymentIntent
-//           plan "split": a monthly $165 subscription that cancels itself after the 2nd payment
+//           plan "split": a monthly $165 subscription, cancelled by stripe-webhook once the 2nd payment is paid
 //   POST  { action: "confirm", paymentIntent: "pi_..." } from success.html: checks the payment with
 //         Stripe and marks the order paid (stripe-webhook does the same if the buyer closes the tab)
 //
@@ -14,10 +14,8 @@
 //   SITE_URL                recommended. e.g. https://www.yoursite.com, used for CORS
 
 import { insertOrder, recordPaymentResult, updateOrderByCustomer } from "../_shared/orders.ts";
+import { stripe, StripeError } from "../_shared/stripe.ts";
 
-const STRIPE_API = "https://api.stripe.com/v1";
-// Pinned so response shapes (e.g. invoice.confirmation_secret) don't shift under us
-const STRIPE_VERSION = "2025-03-31.basil";
 const PRODUCT_ID = "articulation-bootcamp-baby-steps";
 const PRODUCT_NAME = "Articulation Bootcamp: Baby Steps";
 const AMOUNT_CENTS = 29700;
@@ -61,27 +59,6 @@ function json(req: Request, status: number, body: unknown): Response {
   });
 }
 
-class StripeError extends Error {
-  constructor(message: string, readonly code?: string) {
-    super(message);
-  }
-}
-
-async function stripe(path: string, params?: Record<string, string>): Promise<any> {
-  const res = await fetch(`${STRIPE_API}${path}`, {
-    method: params ? "POST" : "GET",
-    headers: {
-      Authorization: `Bearer ${Deno.env.get("STRIPE_SECRET_KEY")}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-      "Stripe-Version": STRIPE_VERSION,
-    },
-    body: params ? new URLSearchParams(params).toString() : undefined,
-  });
-  const body = await res.json();
-  if (!res.ok) throw new StripeError(body.error?.message || `Stripe error ${res.status}`, body.error?.code);
-  return body;
-}
-
 // Subscriptions need a saved product; create it once with a fixed id
 async function ensureProduct(): Promise<void> {
   try {
@@ -94,25 +71,22 @@ async function ensureProduct(): Promise<void> {
 async function createSplitPlan(customerId: string, agreedAt: string): Promise<{ id: string; secret: string }> {
   await ensureProduct();
 
-  // Payments land now and in one month; ending two weeks after the 2nd payment
-  // leaves room for failed-payment retries but stops well before a 3rd charge.
-  const cancelAt = new Date();
-  cancelAt.setUTCMonth(cancelAt.getUTCMonth() + SPLIT_COUNT - 1);
-  cancelAt.setUTCDate(cancelAt.getUTCDate() + 14);
-
+  // No cancel_at: Stripe bills the period that a cancel_at falls in only up to that date, which is how
+  // Cohort 1's 2nd payments came out at $77 instead of $165. stripe-webhook cancels the subscription
+  // once the last payment is paid (recordSecondPayment), so there's never a 3rd charge.
   const sub = await stripe("/subscriptions", {
     customer: customerId,
     "items[0][price_data][currency]": "usd",
     "items[0][price_data][product]": PRODUCT_ID,
     "items[0][price_data][unit_amount]": String(SPLIT_CENTS),
     "items[0][price_data][recurring][interval]": "month",
-    cancel_at: String(Math.floor(cancelAt.getTime() / 1000)),
     proration_behavior: "none",
     payment_behavior: "default_incomplete",
     "payment_settings[save_default_payment_method]": "on_subscription",
     description: `${PRODUCT_NAME} (${SPLIT_COUNT} payments)`,
     "metadata[terms_accepted_at]": agreedAt,
     "metadata[plan]": "split",
+    "metadata[payments]": String(SPLIT_COUNT),
     "expand[0]": "latest_invoice.confirmation_secret",
   });
 

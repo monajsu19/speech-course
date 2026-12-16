@@ -3,6 +3,7 @@
 import { addToCircle } from "./circle.ts";
 import { rest } from "./db.ts";
 import { addBuyer } from "./emailoctopus.ts";
+import { stripe } from "./stripe.ts";
 
 export type OrderStatus = "pending" | "paid" | "failed";
 
@@ -69,12 +70,15 @@ export async function recordPaymentResult(
 }
 
 // Split plan's 2nd charge: Stripe bills it a month later with billing_reason "subscription_cycle"
-// (the 1st is "subscription_create" and is handled by recordPaymentResult). Only one cycle invoice
-// happens because the subscription cancels itself before a 3rd.
+// (the 1st is "subscription_create" and is handled by recordPaymentResult). Once it's paid the
+// subscription is cancelled here, so there's never a 3rd charge. If it fails, the subscription stays
+// on so Stripe's retries can still collect it. Throws if the cancel fails, so Stripe resends the event.
 export async function recordSecondPayment(invoice: any, paid: boolean): Promise<void> {
   if (invoice.billing_reason !== "subscription_cycle") return;
   const customerId = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
   if (!customerId) return;
+
+  if (paid) await endSplitPlan(invoice);
 
   const patch = paid
     ? { second_payment: "paid", second_paid_at: new Date().toISOString() }
@@ -83,4 +87,19 @@ export async function recordSecondPayment(invoice: any, paid: boolean): Promise<
     `checkout_orders?stripe_customer_id=eq.${encodeURIComponent(customerId)}&plan=eq.split&or=(second_payment.is.null,second_payment.neq.paid)`,
     { method: "PATCH", body: JSON.stringify(patch) },
   );
+}
+
+// The webhook endpoint's API version decides where an invoice keeps its subscription id
+function invoiceSubscriptionId(invoice: any): string | null {
+  const sub = invoice.subscription ?? invoice.parent?.subscription_details?.subscription;
+  return (typeof sub === "string" ? sub : sub?.id) ?? null;
+}
+
+async function endSplitPlan(invoice: any): Promise<void> {
+  const subId = invoiceSubscriptionId(invoice);
+  if (!subId) throw new Error(`invoice ${invoice.id} has no subscription to cancel`);
+  const sub = await stripe(`/subscriptions/${encodeURIComponent(subId)}`);
+  if (sub.metadata?.plan !== "split" || sub.status === "canceled") return;
+  // The last payment just went through, so cancel now, with no proration or final invoice
+  await stripe(`/subscriptions/${encodeURIComponent(subId)}`, undefined, "DELETE");
 }

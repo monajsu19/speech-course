@@ -307,6 +307,7 @@
     .hero-cta .cta svg { width: 18px; height: 18px; flex: none; }
     /* doors closed (after midnight Eastern, jan 1): swap the open-enrollment bits for waitlist ones */
     .doors-closed .when-open, html:not(.doors-closed) .when-closed { display: none !important; }
+    .doors-preopen .when-open, html:not(.doors-preopen) .when-preopen { display: none !important; }
     .hero-closed-note {
       font-family: "DM Serif Display", Georgia, serif;
       font-size: clamp(24px, 3vw, 30px);
@@ -1535,14 +1536,11 @@
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
+  <script src="doors.js?v=1"></script>
   <script>
-    // Doors close at midnight Eastern on jan 1 (end of dec 31), then the home page becomes the waitlist page;
-    // add ?doors=closed to preview the closed page early
-    window.DOORS_CLOSE = new Date("2027-01-01T00:00:00-05:00").getTime();
-    if (Date.now() >= window.DOORS_CLOSE || /[?&]doors=closed\b/.test(location.search)) {
-      document.documentElement.classList.add("doors-closed");
-      location.replace("waitlist.html" + location.search + location.hash);
-    }
+    // Once doors close the home page becomes the waitlist page. Before they open (DOORS_OPEN false in doors.js)
+    // it shows everything but pricing, with its buttons going to the waitlist.
+    if (window.DOORS_STATE === "closed") location.replace("waitlist.html" + location.search + location.hash);
   </script>
 </head>
 <body>
@@ -1583,16 +1581,19 @@
       <div class="hero-cta">
         <p class="hero-closed-note when-closed">the bootcamp doors are now closed</p>
         <a class="cta when-closed" href="waitlist.html">hop on the waitlist to stay updated <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+        <a class="cta when-preopen" href="waitlist.html">hop on the waitlist to get enrollment info <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
         <a class="cta when-open" href="#outcomes">I'm ready to get my reps in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
         <div class="hero-kickoff when-open" id="kickoff" hidden>
           <p class="hero-kickoff-label">doors close in</p>
           <div class="hero-countdown" id="countdown" aria-label="time until doors close"></div>
         </div>
         <p class="doors-note when-open">starts jan 4 · doors close dec 31</p>
+        <p class="doors-note when-preopen">starts jan 4</p>
       </div>
       <script>
         // Counts down to doors closing (midnight Eastern, end of dec 31); the block stays hidden without JS, and at zero the page becomes the waitlist
         (function () {
+          if (window.DOORS_STATE !== "open") return;
           var start = window.DOORS_CLOSE;
           var box = document.getElementById("kickoff");
           var out = document.getElementById("countdown");
@@ -2030,7 +2031,7 @@
         <li><div><b>daily 1 min speaking practice</b><p>this is the thing that students from cohort 1 have found to be the most useful! Getting in the daily reps forces you to practice a little bit every day, and over time, you'll notice little shifts that make you sound more articulate</p></div></li>
         <li><div><b>daily articulation drills + tips</b><p>I'll share every exercise that's worked for me this past year, to help you add vocal variety, avoid going blank, and overcome your fear of public speaking</p></div></li>
         <li><div><b>weekly feedback on your speaking habits</b><p>get feedback from each other on what you’ve done well + what to improve</p></div></li>
-        <li><div><b>live zooms to practice speaking</b><p>weekly live zooms to practice real public speaking in a low stakes, supportive environment - we'll be doing different sessions to practice prepared speaking, impromptu speaking, and playing fun games + debates</p></div></li>
+        <li><div><b>weekly live zooms to practice speaking</b><p>weekly live zooms to practice real public speaking in a low stakes, supportive environment - we'll be doing different sessions to practice prepared speaking, impromptu speaking, and playing fun games + debates</p></div></li>
       </ul>
     </section>
 
@@ -2103,10 +2104,10 @@
       </div>
       <div class="story">
         <div class="story-text">
-          <p>This year, I made a New Year's resolution: <b>stop being scared of public speaking</b>. I was so tired of not showing up the way I wanted to - both at work and in day to day.</p>
-          <p>I started giving speeches at Toastmasters every week while trying (a billion) articulation drills at home. I started posting my progress online and have somehow built a community of <b>300k+ people who all want to improve their speech</b>!</p>
-          <p>10 months later, I’ve truly improved so much as a speaker. My confidence has also skyrocketed.</p>
-          <p>I’ve condensed everything I’ve learned into this bootcamp - all the best drills and tips. This is your chance to hold yourself accountable and commit to training your speech!</p>
+          <p>this year, I made a new year's resolution: <b>stop being scared of public speaking</b>. I was so tired of not showing up the way I wanted to - both at work and in day to day.</p>
+          <p>I started giving speeches at toastmasters every week while trying (a billion) articulation drills at home. I started posting my progress online and have somehow built a community of <b>300k+ people who all want to improve their speech</b>!</p>
+          <p>10 months later, I’ve truly improved so much as a speaker. my confidence has also skyrocketed.</p>
+          <p>I’ve condensed everything I’ve learned into this bootcamp - all the best drills and tips. this is your chance to hold yourself accountable and commit to training your speech!</p>
         </div>
       </div>
     </section>
@@ -2147,7 +2148,7 @@
       <h2>if I can do it, <span class="levelset-fr">you can do it too</span></h2>
       <p>you've been unconsciously training the way you speak and talk your whole life.</p>
       <p>these 6 weeks will help you <b>kickstart your journey of intentionally training your communication skills</b>. you’ll gain awareness of your speech patterns, and I promise you’ll hear a big difference at the end of it.</p>
-      <div class="levelset-cta"><a class="cta when-open" href="#outcomes">sign me up</a><a class="cta when-closed" href="waitlist.html">hop on the waitlist</a></div>
+      <div class="levelset-cta"><a class="cta when-open" href="#outcomes">sign me up</a><a class="cta when-closed" href="waitlist.html">hop on the waitlist</a><a class="cta when-preopen" href="waitlist.html">hop on the waitlist</a></div>
       </div>
     </section>
 
@@ -2157,6 +2158,7 @@
       <details>
         <summary>when does it start?</summary>
         <p class="when-open">we start monday, jan 4th and go for 6 weeks. doors close dec 31st, so <a href="#offer">grab your spot</a> before then 😊</p>
+        <p class="when-preopen">we start monday, jan 4th and go for 6 weeks. <a href="waitlist.html">hop on the waitlist</a> to hear first when doors open 😊</p>
         <p class="when-closed">this round started monday, jan 4th and runs for 6 weeks. doors are closed for now, but <a href="waitlist.html">hop on the waitlist</a> to hear when the next one opens 😊</p>
       </details>
       <details>
@@ -2197,7 +2199,7 @@
           <figure class="tm-card"><img src="images/testimonials/05-prep-glanced-down.jpg?v=3" alt="Just finished mine! The PREP structure has really helped me avoid rambling and pausing. I had my PREP notes in front of me while recording, but I tried not to rely on them. I glanced down five times. That&#x27;s real progress! When I started this journey, I used to read directly off my slides and notes." width="760" height="655" loading="lazy" decoding="async" /></figure>
           <figure class="tm-card"><img src="images/testimonials/15-pen-game-changer.jpg?v=3" alt="I truly love the pen and mouth drill, I have been practicing this all day, such a game changer!! It makes me feel even better just talking normal. Thank you Mona." width="760" height="384" loading="lazy" decoding="async" /></figure>
       </div>
-      <div class="ps-cta"><a class="cta when-open" href="#outcomes">sign me up</a><a class="cta when-closed" href="waitlist.html">hop on the waitlist</a></div>
+      <div class="ps-cta"><a class="cta when-open" href="#outcomes">sign me up</a><a class="cta when-closed" href="waitlist.html">hop on the waitlist</a><a class="cta when-preopen" href="waitlist.html">hop on the waitlist</a></div>
     </section>
 
     <footer>&copy; 2026 JINY LLC &middot; <a href="terms.html">terms</a> &middot; <a href="privacy.html">privacy</a></footer>

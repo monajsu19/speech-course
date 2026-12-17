@@ -333,6 +333,7 @@
     /* EmailOctopus ships its own Bootstrap styles; pull the embed back onto the brand palette */
     /* doors closed (after midnight Eastern, jan 1): swap the enrollment wording for closed-doors wording */
     .doors-closed .when-open, html:not(.doors-closed) .when-closed { display: none !important; }
+    .doors-preopen .when-open, html:not(.doors-preopen) .when-preopen { display: none !important; }
     .signup-closed {
       margin-bottom: 6px;
       font-family: "DM Serif Display", Georgia, serif;
@@ -1507,14 +1508,25 @@
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
+  <script src="doors.js?v=1"></script>
   <script>
-    // Doors close at midnight Eastern on jan 1 (end of dec 31); add ?doors=closed to preview the closed page early
+    // Open/closed comes from doors.js; while open, flip to closed at the deadline
     (function () {
-      var close = new Date("2027-01-01T00:00:00-05:00").getTime();
-      function shut() { document.documentElement.classList.add("doors-closed"); }
-      if (Date.now() >= close || /[?&]doors=closed\b/.test(location.search)) shut();
-      else setTimeout(shut, Math.min(close - Date.now(), 2147483647));
+      function shut() {
+        document.documentElement.classList.remove("doors-preopen");
+        document.documentElement.classList.add("doors-closed");
+      }
+      if (window.DOORS_STATE !== "closed") setTimeout(shut, Math.min(window.DOORS_CLOSE - Date.now(), 2147483647));
     })();
+
+    // While doors are open, a waitlist signup goes on to the home page, where they can buy.
+    // A short pause first so the "you're in" message is seen. Keeps ?utm_... so the visit stays attributed.
+    document.addEventListener("emailoctopus:form.success", function () {
+      if (window.DOORS_STATE !== "open" || document.documentElement.classList.contains("doors-closed")) return;
+      setTimeout(function () {
+        location.href = "./" + location.search.replace(/([?&])doors=[^&]*&?/, "$1").replace(/[?&]$/, "");
+      }, 2500);
+    });
   </script>
 </head>
 <body>
@@ -1556,7 +1568,8 @@
       <div class="signup">
         <p class="signup-closed when-closed">the bootcamp doors are now closed</p>
         <p class="signup-label when-closed">hop on the waitlist to stay updated</p>
-        <p class="signup-label when-open">hop on the waitlist to get enrollment info</p>
+        <p class="signup-label when-open">drop your email to get started</p>
+        <p class="signup-label when-preopen">hop on the waitlist to get enrollment info</p>
         <!-- EmailOctopus waitlist form (placeholder and button text are set below once it renders) -->
         <script>
           (function () {
@@ -1573,6 +1586,7 @@
         </script>
         <script async src="https://eocampaign1.com/form/344f1aea-bd0d-11f1-991f-39819b1d3e3d.js" data-form="344f1aea-bd0d-11f1-991f-39819b1d3e3d"></script>
         <p class="doors-note when-open">we start jan 4th<br />doors close dec 31st</p>
+        <p class="doors-note when-preopen">we start jan 4th</p>
       </div>
 
       </div>
@@ -1972,9 +1986,10 @@
         <li><div><b>daily 1 min speaking practice</b><p>this is the thing that students from cohort 1 have found to be the most useful! Getting in the daily reps forces you to practice a little bit every day, and over time, you'll notice little shifts that make you sound more articulate</p></div></li>
         <li><div><b>daily articulation drills + tips</b><p>I'll share every exercise that's worked for me this past year, to help you add vocal variety, avoid going blank, and overcome your fear of public speaking</p></div></li>
         <li><div><b>weekly feedback on your speaking habits</b><p>get feedback from each other on what you’ve done well + what to improve</p></div></li>
-        <li><div><b>live zooms to practice speaking</b><p>weekly live zooms to practice real public speaking in a low stakes, supportive environment - we'll be doing different sessions to practice prepared speaking, impromptu speaking, and playing fun games + debates</p></div></li>
+        <li><div><b>weekly live zooms to practice speaking</b><p>weekly live zooms to practice real public speaking in a low stakes, supportive environment - we'll be doing different sessions to practice prepared speaking, impromptu speaking, and playing fun games + debates</p></div></li>
       </ul>
       <p class="doors-note when-open">doors close dec 31st<br />we start jan 4th</p>
+      <p class="doors-note when-preopen">we start jan 4th</p>
     </section>
 
     <!-- ================= STORY: HI, I'M MONA ================= -->
@@ -1985,10 +2000,10 @@
       </div>
       <div class="story">
         <div class="story-text">
-          <p>This year, I made a New Year's resolution: <b>stop being scared of public speaking</b>. I was so tired of not showing up the way I wanted to - both at work and in day to day.</p>
-          <p>I started giving speeches at Toastmasters every week while trying (a billion) articulation drills at home. I started posting my progress online and have somehow built a community of <b>300k+ people who all want to improve their speech</b>!</p>
-          <p>10 months later, I’ve truly improved so much as a speaker. My confidence has also skyrocketed.</p>
-          <p>I’ve condensed everything I’ve learned into this bootcamp - all the best drills and tips. This is your chance to hold yourself accountable and commit to training your speech!</p>
+          <p>this year, I made a new year's resolution: <b>stop being scared of public speaking</b>. I was so tired of not showing up the way I wanted to - both at work and in day to day.</p>
+          <p>I started giving speeches at toastmasters every week while trying (a billion) articulation drills at home. I started posting my progress online and have somehow built a community of <b>300k+ people who all want to improve their speech</b>!</p>
+          <p>10 months later, I’ve truly improved so much as a speaker. my confidence has also skyrocketed.</p>
+          <p>I’ve condensed everything I’ve learned into this bootcamp - all the best drills and tips. this is your chance to hold yourself accountable and commit to training your speech!</p>
         </div>
       </div>
     </section>
@@ -2039,6 +2054,7 @@
       <details>
         <summary>when does it start?</summary>
         <p class="when-open">we start monday, jan 4th and go for 6 weeks. doors close dec 31st, so <a href="#join">hop on the waitlist</a> before then 😊</p>
+        <p class="when-preopen">we start monday, jan 4th and go for 6 weeks. <a href="#join">hop on the waitlist</a> to hear first when doors open 😊</p>
         <p class="when-closed">this round started monday, jan 4th and runs for 6 weeks. doors are closed for now, but <a href="#join">hop on the waitlist</a> to hear when the next one opens 😊</p>
       </details>
       <details>

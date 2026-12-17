@@ -1353,6 +1353,58 @@
       box-shadow: inset 0 0 0 2px var(--accent);
     }
     .cta.cta-outline:hover { background: var(--accent); color: var(--bg); }
+    /* ---------- Testimonials: wall of student screenshots above the pricing ---------- */
+    main > section.testimonials { max-width: 1000px; text-align: center; }
+    .tm-eyebrow {
+      font: 500 13px/1.2 "DM Mono", ui-monospace, monospace;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .testimonials > h2 { margin: 10px auto 32px; line-height: 1.02; text-wrap: balance; }
+    .tm-wall { columns: 3 280px; column-gap: 16px; text-align: left; }
+    .tm-card {
+      break-inside: avoid;
+      margin: 0 0 16px;
+      padding: 18px 18px 14px;
+      background: #fff;
+      box-shadow: 0 1px 0 rgba(0, 48, 73, 0.06), 0 6px 18px rgba(0, 48, 73, 0.08);
+    }
+    .tm-card img { display: block; width: 100%; height: auto; }
+    /* collapsed: the first 9 on wider screens, the first 4 on phones */
+    .tm-wall.is-collapsed .tm-card:nth-child(n+10) { display: none; }
+    @media (max-width: 600px) {
+      .tm-wall.is-collapsed .tm-card:nth-child(n+5) { display: none; }
+      .tm-card { padding: 14px 14px 10px; }
+    }
+    .tm-more { margin-top: 12px; }
+    .tm-more .cta { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+    /* testimonials strip right under the hero: a few short ones in a row */
+    .tm-top {
+      columns: 3 260px;
+      column-gap: 16px;
+      max-width: 1000px;
+      margin: 72px auto 0;
+    }
+    .tm-top .tm-card { margin: 0 0 16px; }
+    .tm-top-link {
+      display: block;
+      width: max-content;
+      margin: 8px auto 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .tm-top-link:hover { text-decoration: underline; }
+    @media (max-width: 760px) {
+      .tm-top { max-width: 460px; margin-top: 56px; }
+    }
+    /* ---------- Closing testimonials: a few reviews before the footer ---------- */
+    main > section.tm-closing { max-width: 1000px; text-align: center; }
+    .tm-top.tm-bottom { margin-top: 0; text-align: left; }
+    .tm-closing .ps-cta { margin-top: 12px; }
+
     .doors-note {
       margin-top: 22px;
       font-size: 13px;
@@ -1651,6 +1703,18 @@
         })();
       </script>
     </header>
+
+    <!-- ================= TESTIMONIALS (TOP) ================= -->
+    <div class="tm-top" aria-label="what cohort 1 students said">
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/20-two-months.jpg?v=2" alt="hey mona! thank u again for the bootcamp that was amazing, i&#x27;m so happy i followed along for 2 months!" width="760" height="188" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/19-thank-you-6-weeks.jpg?v=2" alt="Thank you Mona for the last 6 weeks, you were amazing and brilliant. Much love!" width="760" height="270" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/06-smashed-it.jpg?v=3" alt="Genuinely I think you absolutely smashed it. I got a lot of value from this course and it&#x27;s helped me gain more confidence and awareness of myself. I&#x27;m sure others are feeling the same." width="760" height="388" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/21-week-one-fun.jpg?v=2" alt="I&#x27;m still on week one but it&#x27;s been so fun!!" width="760" height="169" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/23-foundation-and-confidence.jpg?v=2" alt="I&#x27;ve been following Mona for some time, and seeing her progression gave me the vote of confidence to make the investment. The bootcamp was incredibly helpful. She put together thoughtful lessons and provided numerous opportunities to practice those lessons. It also offered an honest light on my strengths (which at times I don&#x27;t acknowledge) and blind spots. While my public speaking journey has a ways to go, this bootcamp provided the foundation and confidence to continue practicing and honing my skills. Thank you Mona!" width="760" height="554" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/13-changed-how-i-think.jpg?v=3" alt="Thank you for the Articulation Bootcamp. The lessons and drills I&#x27;ve done so far have already changed how I think about speaking, and I really appreciate the care you put into them." width="760" height="391" decoding="async" /></figure>
+        <figure class="tm-card tm-top-card"><img src="images/testimonials/17-two-languages.jpg?v=3" alt="I did it! I recorded myself in English and my native language (I want to improve in both). The pen method really made speaking easier like wow!" width="760" height="377" decoding="async" /></figure>
+    </div>
+    <a class="tm-top-link" href="#testimonials">more from cohort 1 ↓</a>
 
     <!-- ================= UNTAUGHT ================= -->
     <section class="untaught" aria-labelledby="untaught-title">
@@ -1971,7 +2035,7 @@
             </div>
           </div>
           <div class="rhythm-text">
-            <span class="rhythm-when">sunday, 3 times</span>
+            <span class="rhythm-when">sunday</span>
             <b>live session</b>
             <p>big zoom call to practice public speaking with (basically) no stakes w/ fun games + debates 👀</p>
           </div>
@@ -1990,6 +2054,39 @@
       </ul>
       <p class="doors-note when-open">doors close dec 31st<br />we start jan 4th</p>
       <p class="doors-note when-preopen">we start jan 4th</p>
+    </section>
+
+    <!-- ================= TESTIMONIALS ================= -->
+    <section class="testimonials" id="testimonials" aria-labelledby="testimonials-title">
+      <p class="tm-eyebrow">from cohort 1</p>
+      <h2 id="testimonials-title">don't just take my word for it</h2>
+      <div class="tm-wall is-collapsed" id="tm-wall">
+        <figure class="tm-card"><img src="images/testimonials/01-struggled-to-express.jpg?v=2" alt="As someone who has always struggled to express herself clearly, I found this bootcamp incredibly helpful. It gave me a structured way to practice mapping out what I want to say. I&#x27;d wondered for a long time how to improve my speaking, and this was the first concrete step I took. I haven&#x27;t looked back since!" width="760" height="551" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/02-told-a-story.jpg?v=2" alt="Around the 5th week of bootcamp, I told a story I thought was funny to a group of friends that I&#x27;ve only recently met. This was a pretty significant moment, as I normally shy out of being a storyteller with newer people. I caught myself actually thinking about my pacing, pauses, and where to put emphasis. My friends were locked in, and I felt some confidence knowing that I could create suspense and incorporate humor in a way that flowed. Later, one of my friends mentioned, “Bro, you def got more stories right, that was hilarious.” Short compliment, but that meant a ton to me!" width="760" height="1160" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/03-day-1-vs-today.jpg?v=2" alt="I have the 10 min recording of my day 1 speech and I recorded today&#x27;s 5 min speech. The differences I noticed: I was more confident in front of the camera, had less fumbles and filler words, was less fidgety, could intentionally add vocal variety and tonality, and could intentionally pause to take a breath and calm my nerves before speaking." width="760" height="938" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/04-quite-shy.jpg?v=2" alt="I&#x27;m still working on it, but recording the one-minute videos every day and getting feedback from others in the bootcamp really built up my confidence, especially since I&#x27;m quite shy. I also loved the Off the Cuff feedback website. It made me more intentional about what I say and helped me practice speaking in clear, complete sentences." width="760" height="606" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/08-how-i-improved.jpg?v=2" alt="In the first week and two, I was a lot more mindful of filler words and was able to cut them out almost entirely by the 3rd week. I paid a lot more attention to my pacing and pauses, so I don&#x27;t seem like I&#x27;m word-hunting. Finally, PREP helped me hone in on the fact that all my speeches should have a point, so I can maintain a train of thought and ensure audience-focused substance." width="760" height="1084" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/09-day-3-structured.jpg?v=2" alt="Day 2: I loved the new tip about word association! I was surprised to come up with a few solid points of view, and the drills have been really helpful. Even though it&#x27;s only Day 3, I already feel like my thoughts are structured differently, and I&#x27;m much more aware of the words I use and how I speak." width="760" height="737" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/10-weekly-goals.jpg?v=2" alt="The small weekly goals were one of my favorite parts. They kept me learning and practicing without ever feeling overwhelmed. If you ever create a virtual mini Toastmasters as an extension of the bootcamp, I would definitely join!" width="760" height="424" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/11-pen-surprisingly-effective.jpg?v=2" alt="Pen and mouth drill was surprisingly effective!! Felt like the words rolled out of my mouth with clarity after that. And the 1-min prep practice is def helping me realize some habits to improve on, like pausing to word-hunt and filler words." width="760" height="544" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/07-blown-away.jpg?v=2" alt="I&#x27;m blown away how that pen in mouth practice made speaking so much easier. WOW!" width="760" height="204" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/14-first-video.jpg?v=2" alt="I did it!! I recorded my first video! Writing my thoughts on paper was super useful. I practiced it a few times out loud and three times with Speech Pact, which really helped me improve the overall message. Oh and the pen in mouth drill, so interesting and really worked!" width="760" height="1130" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/12-prep-word-association.jpg?v=2" alt="I really love the PREP framework and word association techniques you&#x27;ve taught. They&#x27;ve helped me organise my thoughts and think in a more structured and insightful way." width="760" height="435" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/16-prep-speech-pact.jpg?v=2" alt="Finally recorded this one! Super eye-opening to run this through Speech Pact. The PREP framework is so helpful! I also realized at 55 seconds in that I didn&#x27;t have enough time to close it, so will definitely keep working on that." width="760" height="531" loading="lazy" decoding="async" /></figure>
+        <figure class="tm-card"><img src="images/testimonials/18-more-comfortable.jpg?v=2" alt="Completed this today. I can observe getting more comfortable speaking for 1 min, reducing the filler words. Thank you." width="760" height="285" loading="lazy" decoding="async" /></figure>
+      </div>
+      <div class="tm-more"><button type="button" class="cta cta-outline" id="tm-more" aria-controls="tm-wall" aria-expanded="false">read more from cohort 1</button></div>
+      <script>
+        // The wall starts trimmed to the strongest few; the button shows the rest
+        (function () {
+          var wall = document.getElementById("tm-wall"), btn = document.getElementById("tm-more");
+          btn.addEventListener("click", function () {
+            wall.classList.remove("is-collapsed");
+            btn.setAttribute("aria-expanded", "true");
+            btn.parentNode.hidden = true;
+          });
+        })();
+      </script>
     </section>
 
     <!-- ================= STORY: HI, I'M MONA ================= -->
@@ -2075,17 +2172,27 @@
         <ul>
           <li><span><b>monday – friday:</b> watch my video tip, do the drill, record yourself, speak for 1 minute.</span></li>
           <li><span><b>saturday:</b> speak for 1 minute and post it in the chat for feedback.</span></li>
-          <li><span><b>every other sunday:</b> we meet live on zoom (3 sessions total).</span></li>
+          <li><span><b>every sunday:</b> we meet live on zoom (6 sessions total).</span></li>
         </ul>
       </details>
       <details>
         <summary>what does this bootcamp do that the free spinner doesn't?</summary>
-        <p>The spinner gives you a topic - that's it. The bootcamp helps you learn your speech style, gives you a drill for improving every day, gives you a cohort of people to do it with, and puts you in a live Zoom every other Sunday.</p>
+        <p>The spinner gives you a topic - that's it. The bootcamp helps you learn your speech style, gives you a drill for improving every day, gives you a cohort of people to do it with, and puts you in a live Zoom every Sunday.</p>
       </details>
       <details>
         <summary>what if I miss a day?</summary>
         <p>don't quit. just do the next one. every rep still counts.</p>
       </details>
+    </section>
+
+    <!-- ================= CLOSING TESTIMONIALS ================= -->
+    <section class="tm-closing" aria-label="more from cohort 1">
+      <div class="tm-top tm-bottom">
+          <figure class="tm-card"><img src="images/testimonials/22-audio-visual-review.jpg?v=3" alt="Done!! The audio and visual review from Day 1 helped me realize a few things about my speech and body language!!" width="760" height="372" loading="lazy" decoding="async" /></figure>
+          <figure class="tm-card"><img src="images/testimonials/05-prep-glanced-down.jpg?v=3" alt="Just finished mine! The PREP structure has really helped me avoid rambling and pausing. I had my PREP notes in front of me while recording, but I tried not to rely on them. I glanced down five times. That&#x27;s real progress! When I started this journey, I used to read directly off my slides and notes." width="760" height="655" loading="lazy" decoding="async" /></figure>
+          <figure class="tm-card"><img src="images/testimonials/15-pen-game-changer.jpg?v=3" alt="I truly love the pen and mouth drill, I have been practicing this all day, such a game changer!! It makes me feel even better just talking normal. Thank you Mona." width="760" height="384" loading="lazy" decoding="async" /></figure>
+      </div>
+      <div class="ps-cta"><a class="cta" href="#join">hop on the waitlist</a></div>
     </section>
 
 

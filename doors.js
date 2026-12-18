@@ -6,7 +6,7 @@
 //
 // Previews without changing this file: ?doors=open, ?doors=closed
 (function () {
-  window.DOORS_OPEN = false;
+  window.DOORS_OPEN = true;
   window.DOORS_CLOSE = new Date("2027-01-01T00:00:00-05:00").getTime();
 
   var preview = (location.search.match(/[?&]doors=(open|closed)\b/) || [])[1];

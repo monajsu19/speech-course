@@ -1560,7 +1560,7 @@
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <script src="doors.js?v=1"></script>
+  <script src="doors.js?v=2"></script>
   <script>
     // Open/closed comes from doors.js; while open, flip to closed at the deadline
     (function () {
@@ -1576,7 +1576,7 @@
     document.addEventListener("emailoctopus:form.success", function () {
       if (window.DOORS_STATE !== "open" || document.documentElement.classList.contains("doors-closed")) return;
       setTimeout(function () {
-        location.href = "./" + location.search.replace(/([?&])doors=[^&]*&?/, "$1").replace(/[?&]$/, "");
+        location.href = "./" + location.search.replace(/([?&])doors=[^&]*&?/, "$1").replace(/[?&]$/, "") + "#offer";
       }, 2500);
     });
   </script>
